@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local uploads and generated outputs
+*.mp4
+!sample_video.mp4
