@@ -44,14 +44,14 @@ def cleanString(v: str):
 
 @app.route('/', methods=['GET'])
 def index():
-    obj = DataObject
+    obj = DataObject()
     obj.video = "sample_video.mp4"
     return render_template('/index.html', obj=obj)
 
 
 @app.route('/upload', methods=['POST'])
 def upload():
-    obj = DataObject
+    obj = DataObject()
     obj.is_video_display = False
     obj.video = ""
     print("files", request.files)
@@ -79,7 +79,7 @@ def upload():
 
 @app.route('/sample', methods=['POST'])
 def sample():
-    obj = DataObject
+    obj = DataObject()
     obj.is_video_display = True
     obj.video = "sample_video.mp4"
     return render_template('/index.html', obj=obj)

@@ -42,7 +42,7 @@ The core research questions:
 - Can **2D pose** match **raw RGB image** accuracy? (smaller input = smaller model = better with limited data)
 - Does this approach generalize to **animal** behaviour classification for robotics applications?
 
-The network architecture is based on Guillaume Chevalier's *LSTMs for Human Activity Recognition (2016)*, with key modifications for large class-ordered datasets using **random batch sampling without replacement**.
+The network architecture is based on Guillaume Chevalier's _LSTMs for Human Activity Recognition (2016)_, with key modifications for large class-ordered datasets using **random batch sampling without replacement**.
 
 ---
 
@@ -62,42 +62,42 @@ Raw Video Frame (640×480 RGB)
    LSTM RNN  →  Activity Class
 ```
 
-| Input Type | Pros | Cons |
-|------------|------|------|
-| Raw RGB images | High information | Large models, lots of data needed |
-| 3D pose (RGBD) | Rich spatial info | Needs depth sensors |
-| **2D pose (x,y)** ✅ | Lightweight, RGB-only camera, small model | Some spatial ambiguity |
+| Input Type           | Pros                                      | Cons                              |
+| -------------------- | ----------------------------------------- | --------------------------------- |
+| Raw RGB images       | High information                          | Large models, lots of data needed |
+| 3D pose (RGBD)       | Rich spatial info                         | Needs depth sensors               |
+| **2D pose (x,y)** ✅ | Lightweight, RGB-only camera, small model | Some spatial ambiguity            |
 
 > Limiting the feature vector to 2D pose keypoints allows for a **smaller LSTM model** that generalises better on limited datasets — particularly relevant for future animal behaviour recognition tasks.
 
 ---
 
-## 📊 Dataset
+## Dataset
 
-| Property | Details |
-|----------|---------|
-| **Source** | Berkeley Multimodal Human Action Database (MHAD) — 2D poses extracted via OpenPose |
-| **Download** | `RNN-HAR-2D-Pose-database.zip` (~19.2 MB, Google Drive) |
-| **Subjects** | 12 |
-| **Angles** | 4 camera angles |
-| **Repetitions** | 5 per subject per action |
-| **Total videos** | 1,438 (2 missing from original 1,440) |
-| **Total frames** | 211,200 |
-| **Training windows** | 22,625 (32 timesteps each, 50% overlap) |
-| **Test windows** | 5,751 |
-| **Input shape** | `(22625, 32, 36)` → windows × timesteps × features |
-| **Preprocessing** | ❌ None — raw, unnormalized pose coordinates |
+| Property             | Details                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| **Source**           | Berkeley Multimodal Human Action Database (MHAD) — 2D poses extracted via OpenPose |
+| **Download**         | `RNN-HAR-2D-Pose-database.zip` (~19.2 MB, Google Drive)                            |
+| **Subjects**         | 12                                                                                 |
+| **Angles**           | 4 camera angles                                                                    |
+| **Repetitions**      | 5 per subject per action                                                           |
+| **Total videos**     | 1,438 (2 missing from original 1,440)                                              |
+| **Total frames**     | 211,200                                                                            |
+| **Training windows** | 22,625 (32 timesteps each, 50% overlap)                                            |
+| **Test windows**     | 5,751                                                                              |
+| **Input shape**      | `(22625, 32, 36)` → windows × timesteps × features                                 |
+| **Preprocessing**    | ❌ None — raw, unnormalized pose coordinates                                       |
 
 ### Activity Classes (6)
 
-| Label | Activity |
-|-------|----------|
-| `JUMPING` | Vertical jumps |
-| `JUMPING_JACKS` | Jumping jacks |
-| `BOXING` | Boxing motions |
-| `WAVING_2HANDS` | Waving with both hands |
-| `WAVING_1HAND` | Waving with one hand |
-| `CLAPPING_HANDS` | Clapping hands |
+| Label            | Activity               |
+| ---------------- | ---------------------- |
+| `JUMPING`        | Vertical jumps         |
+| `JUMPING_JACKS`  | Jumping jacks          |
+| `BOXING`         | Boxing motions         |
+| `WAVING_2HANDS`  | Waving with both hands |
+| `WAVING_1HAND`   | Waving with one hand   |
+| `CLAPPING_HANDS` | Clapping hands         |
 
 ### Data Files
 
@@ -111,7 +111,7 @@ RNN-HAR-2D-Pose-database/
 
 ---
 
-## 🏗️ LSTM Architecture
+## LSTM Architecture
 
 ```
 Input: (batch_size, 32 timesteps, 36 features)
@@ -141,26 +141,27 @@ Input: (batch_size, 32 timesteps, 36 features)
 
 ---
 
-## ⚙️ Training Configuration
+## Training Configuration
 
-| Parameter | Value |
-|-----------|-------|
-| Framework | TensorFlow 1.x (`%tensorflow_version 1.x`) |
-| Timesteps (`n_steps`) | 32 |
-| Input features (`n_input`) | 36 (18 keypoints × x, y) |
-| Hidden units (`n_hidden`) | 34 |
-| Classes (`n_classes`) | 6 |
-| Epochs | 300 |
-| Batch size | 512 |
-| Optimizer | Adam |
-| Initial learning rate | 0.005 |
-| LR decay | Exponential — `0.96` per 100,000 steps |
-| Loss | Softmax cross-entropy + L2 regularization |
-| L2 lambda | 0.0015 |
-| Batch strategy | Random sampling **without replacement** (prevents class-order bias) |
-| Training time | ~7 minutes (Google Colab) |
+| Parameter                  | Value                                                               |
+| -------------------------- | ------------------------------------------------------------------- |
+| Framework                  | TensorFlow 1.x (`%tensorflow_version 1.x`)                          |
+| Timesteps (`n_steps`)      | 32                                                                  |
+| Input features (`n_input`) | 36 (18 keypoints × x, y)                                            |
+| Hidden units (`n_hidden`)  | 34                                                                  |
+| Classes (`n_classes`)      | 6                                                                   |
+| Epochs                     | 300                                                                 |
+| Batch size                 | 512                                                                 |
+| Optimizer                  | Adam                                                                |
+| Initial learning rate      | 0.005                                                               |
+| LR decay                   | Exponential — `0.96` per 100,000 steps                              |
+| Loss                       | Softmax cross-entropy + L2 regularization                           |
+| L2 lambda                  | 0.0015                                                              |
+| Batch strategy             | Random sampling **without replacement** (prevents class-order bias) |
+| Training time              | ~7 minutes (Google Colab)                                           |
 
 **L2 regularization formula:**
+
 ```python
 l2 = lambda_loss_amount * sum(
     tf.nn.l2_loss(tf_var) for tf_var in tf.trainable_variables()
@@ -169,6 +170,7 @@ cost = tf.reduce_mean(softmax_cross_entropy) + l2
 ```
 
 **Decayed learning rate:**
+
 ```python
 learning_rate = init_lr * decay_rate ^ (global_step / decay_steps)
 # = 0.005 * 0.96 ^ (global_step / 100000)
@@ -176,18 +178,20 @@ learning_rate = init_lr * decay_rate ^ (global_step / decay_steps)
 
 ---
 
-## 📈 Results & Findings
+## Results & Findings
 
-| Metric | Value |
-|--------|:-----:|
-| **Final Accuracy** | **> 90%** |
-| Training time | ~7 minutes |
+| Metric             |   Value    |
+| ------------------ | :--------: |
+| **Final Accuracy** | **> 90%**  |
+| Training time      | ~7 minutes |
 
 **Confusion pairs observed:**
+
 - `CLAPPING_HANDS` ↔ `BOXING` — similar upper-body motion pattern
 - `JUMPING_JACKS` ↔ `WAVING_2HANDS` — symmetric arm movements
 
 **Key conclusions:**
+
 - 2D pose achieves >90% accuracy, validating its use over more expensive 3D pose or raw RGB inputs
 - Hidden units ≈ n_input (34 ≈ 36) gives optimal generalisation
 - Random batch sampling without replacement is **critical** — ordered class batches degrade training significantly
@@ -215,7 +219,7 @@ Human Activity Detection/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Clone the repository
 
@@ -234,7 +238,8 @@ venv\Scripts\activate           # Windows
 pip install -r requirements.txt
 ```
 
-> ⚠️ **TensorFlow 1.x required.** The LSTM uses `tf.contrib.rnn` and `tf.placeholder` APIs from TF1.
+> **TensorFlow 1.x required.** The LSTM uses `tf.contrib.rnn` and `tf.placeholder` APIs from TF1.
+>
 > ```bash
 > pip install tensorflow==1.15.0
 > ```
@@ -242,6 +247,7 @@ pip install -r requirements.txt
 ### 3. Download the dataset
 
 The dataset is downloaded automatically in the notebook:
+
 ```python
 !wget -O RNN-HAR-2D-Pose-database.zip \
   https://drive.google.com/u/1/uc?id=1IuZlyNjg6DMQE3iaO1Px6h1yLKgatynt
@@ -265,36 +271,32 @@ Follow the ngrok setup cells to expose the Flask app publicly
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Language | Python 3.7+ |
-| Deep Learning | TensorFlow 1.x (`tf.contrib.rnn`) |
-| Model | 2-layer stacked LSTM (`BasicLSTMCell`) |
+| Layer           | Technology                              |
+| --------------- | --------------------------------------- |
+| Language        | Python 3.7+                             |
+| Deep Learning   | TensorFlow 1.x (`tf.contrib.rnn`)       |
+| Model           | 2-layer stacked LSTM (`BasicLSTMCell`)  |
 | Pose Extraction | OpenPose (CMU Perceptual Computing Lab) |
-| Data Processing | NumPy |
-| Visualization | Matplotlib |
-| Web Framework | Flask |
-| Deployment | ngrok (tunnel) |
-| Notebook | Jupyter / Google Colab |
+| Data Processing | NumPy                                   |
+| Visualization   | Matplotlib                              |
+| Web Framework   | Flask                                   |
+| Deployment      | ngrok (tunnel)                          |
+| Notebook        | Jupyter / Google Colab                  |
 
 ---
 
-## 📚 References
+## References
 
-- Guillaume Chevalier (2016). *LSTMs for Human Activity Recognition.* [github.com/guillaume-chevalier](https://github.com/guillaume-chevalier/LSTM-Human-Activity-Recognition) — MIT License
+- Guillaume Chevalier (2016). _LSTMs for Human Activity Recognition._ [github.com/guillaume-chevalier](https://github.com/guillaume-chevalier/LSTM-Human-Activity-Recognition) — MIT License
 - [Berkeley MHAD Dataset](http://tele-immersion.citris-uc.org/berkeley_mhad)
 - [OpenPose — CMU Perceptual Computing Lab](https://github.com/CMU-Perceptual-Computing-Lab/openpose)
-- Goodfellow et al. *"It has been observed in practice that when using a larger batch there is a significant degradation in the quality of the model..."* — basis for small batch strategy
+- Goodfellow et al. _"It has been observed in practice that when using a larger batch there is a significant degradation in the quality of the model..."_ — basis for small batch strategy
 - [Andrej Karpathy — The Unreasonable Effectiveness of RNNs](http://karpathy.github.io/2015/05/21/rnn-effectiveness/) — referenced for many-to-one classifier design
 
 ---
 
 <div align="center">
-
-Part of the [Machine Learning Projects](https://github.com/shsarv/Machine-Learning-Projects) collection by [Sarvesh Kumar Sharma](https://github.com/shsarv)
-
-⭐ Star the main repo if this helped you!
 
 </div>
